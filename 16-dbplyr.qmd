@@ -135,6 +135,16 @@ show_info_tbl |> filter(Show_Name == "Ozark") |>
   show_query()
 ```
 
+```{r}
+show_info_tbl <- tbl(imdb_db, "show_info")
+
+left_join(episode_rating_tbl, show_info_tbl,
+          join_by(parentTconst == parentTconst)) |>
+  show_query()
+## syntax for SQL is you provide an "ON" statement that gives 
+## they keys for each of the two data sets
+```
+
 Class Exercise 1
 
 ```{r}
@@ -150,4 +160,59 @@ episode_rating_tbl |>
   group_by(parentTconst) |> 
   summarise(best_episode = max(averageRating)) |>
   show_query()
+```
+
+Your Turns 2 through 5.
+
+Your Turn 2.
+
+```{r}
+#| error: true
+episode_rating_tbl |> 
+  mutate(parentTconst_ord = fct_reorder(parentTconst, averageRating))
+## SQL has corresponding functions in dplyr but not the other tidyverse packages
+```
+
+Your Turn 3.
+
+```{r}
+episode_rating_tbl |> filter(seasonNumber != "1") |>
+  show_query()
+## ! in dplyr is the ! in SQL
+
+episode_rating_tbl |>
+  filter(seasonNumber %in% c("1", "2")) |>
+  show_query()
+## %in% in dplyr translates to IN in SQL
+
+episode_rating_tbl |> distinct(parentTconst) |>
+  show_query()
+## distinct() in dplyr translates to DISTINCT in SQL
+```
+
+Your Turn 4.
+
+```{r}
+episode_rating_tbl |> 
+  filter(seasonNumber == "1") |>
+  group_by(parentTconst) |>
+  summarise(n_episodes = n()) |>
+  arrange(desc(n_episodes)) |>
+  show_query()
+```
+
+Your Turn 5.
+
+```{r}
+joined_df <- left_join(episode_rating_tbl, show_info_tbl,
+                       join_by(parentTconst == parentTconst)) |>
+  collect()
+
+table(joined_df$Show_Name)
+
+heist_df <- joined_df |> filter(Show_Name == "Money Heist") |>
+  mutate(episodeNumber = as.numeric(episodeNumber))
+ggplot(data = heist_df, aes(x = episodeNumber, y = averageRating)) +
+  geom_line() +
+  facet_wrap(~ seasonNumber, nrow = 1)
 ```

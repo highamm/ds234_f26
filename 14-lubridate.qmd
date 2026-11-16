@@ -1,0 +1,46 @@
+---
+title: "Chapter 14: `lubridate`"
+execute:
+  warning: false
+format: 
+  html:
+    fig-height: 4
+    embed-resources: true
+---
+
+```{r}
+library(tidyverse)
+library(lubridate)
+library(here)
+ds_df <- read_csv(here("data/ds_google.csv"))
+ds_df
+```
+
+Class Exercises 1 and 2.
+
+```{r}
+ds_df <- ds_df |> mutate(date_var = ym(Month))
+ggplot(data = ds_df, aes(x = date_var, y = Data_Science)) +
+  geom_line() +
+  geom_smooth()
+```
+
+Your Turn 1.
+
+```{r}
+zelda_gta_df <- read_csv(here::here("data/zelda_gta.csv"),
+         skip = 2) |>
+  rename(date = Month,
+         zelda = `legend of zelda: (United States)`,
+         gta  = `grand theft auto: (United States)`)
+
+zelda_gta_long <- zelda_gta_df |>
+  pivot_longer(c(zelda, gta), names_to = "search_term",
+               values_to = "popularity") |>
+  mutate(date = ym(date))
+
+ggplot(data = zelda_gta_long, aes(x = date, y = popularity, colour = search_term)) +
+  geom_line() +
+  scale_colour_viridis_d() +
+  theme_minimal()
+```
