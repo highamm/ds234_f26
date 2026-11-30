@@ -8,6 +8,8 @@ format:
     embed-resources: true
 ---
 
+
+
 ```{r}
 library(tidyverse)
 library(lubridate)
@@ -23,6 +25,94 @@ ds_df <- ds_df |> mutate(date_var = ym(Month))
 ggplot(data = ds_df, aes(x = date_var, y = Data_Science)) +
   geom_line() +
   geom_smooth()
+```
+
+Class Exercise 3.
+
+```{r}
+library(tidyquant)
+stocks_long <- tq_get(c("AAPL", "CMG", "NTDOY", "SPY", "GME"), get = "stock.prices")
+
+stocks_gme <- stocks_long |> filter(symbol == "GME")
+ggplot(data = stocks_gme, aes(x = date, y = close)) +
+  geom_line() +
+  theme_minimal()
+```
+
+Class Exercise 4.
+
+```{r}
+stocks_app <- stocks_long |> filter(symbol == "AAPL")
+ggplot(data = stocks_app, aes(x = date, y = close)) +
+  geom_line() +
+  theme_minimal()
+```
+
+```{r}
+## toy example with lag() function
+toy_df <- tibble(time = c(1, 2, 3, 4),
+                 x = c(99, 11, 114, 20))
+toy_df |> mutate(lag_x = lag(x))
+```
+
+Day-to-Day
+
+```{r}
+stocks_app |>
+  mutate(lag_close = lag(close)) |>
+  mutate(is_higher = if_else(close > lag_close,
+                             true = 1, 
+                             false = 0)) |>
+  summarise(prop_higher = mean(is_higher, na.rm = TRUE))
+```
+
+Week-to-week
+
+```{r}
+stocks_app |>
+  mutate(weekday = wday(date, label = TRUE)) |>
+  filter(weekday == "Wed") |>
+  mutate(lag_close = lag(close)) |>
+  relocate(lag_close) |>
+  mutate(is_higher = if_else(close > lag_close,
+                             true = 1, 
+                             false = 0)) |>
+  summarise(prop_higher = mean(is_higher, na.rm = TRUE))
+## 57.6% of weeks had a higher closing price than the week before
+```
+
+Month-to-month
+
+```{r}
+stocks_app |>
+  mutate(day_of_the_month = mday(date)) |>
+  filter(day_of_the_month == 15) |>
+  ## flawed: the 15th could fall on a weekend and so we
+  ## are not always comparing month-to-month
+  mutate(lag_close = lag(close)) |>
+  relocate(lag_close) |>
+  mutate(is_higher = if_else(close > lag_close,
+                             true = 1, 
+                             false = 0)) |>
+  summarise(prop_higher = mean(is_higher, na.rm = TRUE))
+
+stocks_app |>
+  mutate(day_of_the_month = mday(date),
+         month = month(date),
+         year = year(date)) |>
+  relocate(day_of_the_month, month, year) |>
+  group_by(month, year) |>
+  arrange(date) |>
+  slice(1) |>
+  ungroup() |>
+  arrange(date) |>
+  mutate(lag_close = lag(close)) |>
+  relocate(lag_close) |>
+  mutate(is_higher = if_else(close > lag_close,
+                             true = 1, 
+                             false = 0)) |>
+  summarise(prop_higher = mean(is_higher, na.rm = TRUE))
+## 60.8
 ```
 
 Your Turn 1.
