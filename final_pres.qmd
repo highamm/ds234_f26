@@ -1,0 +1,42 @@
+---
+title: "Untitled"
+format: revealjs
+---
+
+```{r}
+#| echo: false
+#| warning: false
+#| output: false
+library(tidyverse)
+zelda_gta_df <- read_csv(here::here("data/zelda_gta.csv"),
+         skip = 2) |>
+  rename(date = Month,
+         zelda = `legend of zelda: (United States)`,
+         gta  = `grand theft auto: (United States)`)
+
+zelda_gta_long <- zelda_gta_df |>
+  pivot_longer(c(zelda, gta), names_to = "search_term",
+               values_to = "popularity") |>
+  mutate(date = ym(date))
+```
+
+## Question of Interest
+
+- want to find....
+
+## Data
+
+- give a preview of the data? 
+- or state how many observations, variables of interest.
+
+## Graph or a Table
+
+
+```{r}
+ggplot(data = zelda_gta_long, aes(x = date, y = popularity, colour = search_term)) +
+  geom_line() +
+  scale_colour_viridis_d() +
+  theme_minimal(base_size = 20)
+```
+
+## Another Graph or Table?
